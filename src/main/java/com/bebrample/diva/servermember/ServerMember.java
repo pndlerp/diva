@@ -3,12 +3,14 @@ package com.bebrample.diva.servermember;
 import com.bebrample.diva.user.User;
 import com.bebrample.diva.server.Server;
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
 @NoArgsConstructor
+@AllArgsConstructor
 @Getter
 @Setter
 @Table(name = "servers_members")

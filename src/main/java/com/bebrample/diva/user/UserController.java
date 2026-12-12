@@ -40,9 +40,10 @@ public class UserController {
         return userService.findById(user.getId());
     }
     @PostMapping("/message/send")
-    public void sendMessage(@AuthenticationPrincipal CustomUserDetails user,
+    public ResponseEntity<Void> sendMessage(@Valid @AuthenticationPrincipal CustomUserDetails user,
                             @RequestBody MessageRequest message){
         userService.sendMessage(user.getId(), message.text(), message.channelId());
+        return ResponseEntity.ok().build();
     }
     @GetMapping("/channel/{channelId}/messages/")
     public List<MessageResponse> getMessagesByChannel(@AuthenticationPrincipal CustomUserDetails user,

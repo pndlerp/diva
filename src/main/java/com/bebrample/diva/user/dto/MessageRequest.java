@@ -1,6 +1,9 @@
 package com.bebrample.diva.user.dto;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+
 public record MessageRequest(
-                             String text,
-                             Long channelId) {
+                             @NotBlank String text,
+                             @NotNull Long channelId) {
 }

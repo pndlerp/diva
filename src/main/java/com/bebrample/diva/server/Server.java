@@ -10,11 +10,14 @@ import lombok.*;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-@Builder
 public class Server {
     @Id
     @GeneratedValue
     private Long id;
     @Column(name = "name", nullable = false)
     private String name;
+
+    public Server(String name) {
+        this.name = name;
+    }
 }

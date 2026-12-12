@@ -16,7 +16,6 @@ import com.bebrample.diva.user.UserRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.RequestBody;
 
 import java.util.List;
 
@@ -35,7 +34,7 @@ public class ServerService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ResourcesNotFoundException("User not found"));
 
-        Server server =  Server.builder().name(serverName).build();
+        Server server =  new Server(serverName);
         Channel channel = new Channel(server, "general");
         ServerMember serverMember = new ServerMember(user, server, Authority.OWNER);
 
@@ -48,8 +47,8 @@ public class ServerService {
 
     @Transactional
     public void deleteServer(Long userId, Long serverId){
-        if(!haveOwner(userId, serverId)) {
-            throw new RuntimeException("Not enough authorities");
+        if(isNotOwner(userId, serverId)) {
+            throw new NotEnoughAuthoritiesException("Not enough authorities");
         }
         messageRepository.deleteAllByChannelServerId(serverId);
         inviteRepository.deleteAllByServerId(serverId);
@@ -59,7 +58,7 @@ public class ServerService {
     }
 
     public ServerMembersResponse getUsersByServer(Long userId, Long serverId){
-        if(!haveMembership(userId, serverId)){
+        if(isNotMember(userId, serverId)){
             throw new NotEnoughAuthoritiesException("You dont have access to this operation");
         }
         List<ServerMember> serverMembers = serverMemberRepository.findAllByServerId(serverId);
@@ -68,11 +67,11 @@ public class ServerService {
     }
 
     @Transactional
-    public void createChannel(Long userId, Long serverId, @RequestBody String name) {
-        if(!haveOwner(userId, serverId)) {
-            throw new RuntimeException("Not enough authorities");
+    public void createChannel(Long userId, Long serverId, String name) {
+        if(isNotOwner(userId, serverId)) {
+            throw new NotEnoughAuthoritiesException("Not enough authorities");
         }
-        Server server = Server.builder().id(serverId).build();
+        Server server = new Server(name);
         Channel channel = new Channel(server, name);
         channelRepository.save(channel);
 
@@ -80,19 +79,20 @@ public class ServerService {
 
 
 
-    private boolean haveOwner(Long userId, Long serverId){
+    private boolean isNotOwner(Long userId, Long serverId){
         ServerMember serverMember = serverMemberRepository
-                .findServerMemberByMemberIdAndServerId(userId, serverId);
+                .findServerMemberByMemberIdAndServerId(userId, serverId)
+                .orElseThrow(() -> new NotEnoughAuthoritiesException("Not found user to be on this server"));
 
-        return serverMember.getAuthority().equals(Authority.OWNER);
+        return !serverMember.getAuthority().equals(Authority.OWNER);
     }
 
-    private boolean haveMembership(Long userId, Long serverId){
-        return serverMemberRepository.existsByMemberIdAndServerId(userId, serverId);
+    private boolean isNotMember(Long userId, Long serverId){
+        return !serverMemberRepository.existsByMemberIdAndServerId(userId, serverId);
     }
 
     public String createInviteCode(Long userId, Long serverId){
-        if(!haveMembership(userId, serverId)){
+        if(isNotMember(userId, serverId)){
             throw new NotEnoughAuthoritiesException("You dont have access to this operation");
         }
         Server server = serverRepository.findById(serverId)
@@ -108,16 +108,14 @@ public class ServerService {
     }
 
     public List<String> getInviteCodes(Long userId, Long serverId){
-        if(haveOwner(userId, serverId)) {
-            Server server = serverRepository.findById(serverId)
-                    .orElseThrow(() -> new ResourcesNotFoundException("Server not found"));
+        if(isNotOwner(userId, serverId)) {
+            throw new NotEnoughAuthoritiesException("You dont have access to this operation");
+        }
             List<Invite> invites = inviteRepository.findByServerId(serverId);
 
             return invites
                     .stream()
                     .map(Invite::getLink)
                     .toList();
-        }
-        return null;
     }
 }

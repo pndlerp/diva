@@ -26,7 +26,8 @@ public class ServerController {
     }
     @PostMapping("/{serverId}/channel/create")
     public void createChannel(@AuthenticationPrincipal CustomUserDetails userDetails,
-                              @PathVariable Long serverId, String name){
+                              @PathVariable Long serverId,
+                              @RequestBody String name){
          serverService.createChannel(userDetails.getId(), serverId, name);
     }
 

@@ -65,13 +65,16 @@ public class UserService {
                 .orElseThrow(() -> new ResourcesNotFoundException("User Not found"));
         Channel channel = channelRepository.findById(channelId)
                 .orElseThrow(() -> new ResourcesNotFoundException("Channel doesnt exist"));
+        if(isNotMember(userId, channel.getServer().getId())) {
+            throw new NotEnoughAuthoritiesException("You have no access to this operation");
+        }
         Message message = new Message(text, user, channel);
 
         messageRepository.save(message);
     }
 
     public List<ChannelResponse> getChannels(Long userId, Long serverId){
-        if(!haveMembership(userId, serverId)) {
+        if(isNotMember(userId, serverId)) {
             throw new NotEnoughAuthoritiesException("You are not member of server");
         }
         List<Channel> channels = channelRepository.findAllByServerId(serverId);
@@ -86,7 +89,7 @@ public class UserService {
     public List<MessageResponse> getChannelMessages(Long userId, Long channelId){
         Channel channel = channelRepository.findById(channelId)
                 .orElseThrow(() -> new ResourcesNotFoundException("Channel not found"));
-        if(!haveMembership(userId, channel.getServer().getId())) {
+        if(isNotMember(userId, channel.getServer().getId())) {
             throw new NotEnoughAuthoritiesException("You are not member of server");
         }
             List<Message> messages = messageRepository.findAllByChannelId(channelId);
@@ -115,7 +118,7 @@ public class UserService {
         serverMemberRepository.save(serverMember);
     }
 
-    private boolean haveMembership(Long userId, Long serverId){
-        return serverMemberRepository.existsByMemberIdAndServerId(userId, serverId);
+    private boolean isNotMember(Long userId, Long serverId){
+        return !serverMemberRepository.existsByMemberIdAndServerId(userId, serverId);
     }
 }

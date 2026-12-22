@@ -11,10 +11,12 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 @NoArgsConstructor
+@AllArgsConstructor
 @Table(name = "messages")
 public class Message {
     @Id
-    @GeneratedValue
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
     private Long Id;
 
     private String text;
@@ -26,6 +28,8 @@ public class Message {
     private Channel channel;
     @Column(name = "date")
     private LocalDateTime localDateTime = LocalDateTime.now();
+//    @Column(name = "redacted")
+//    private boolean isRedacted;
 
     public Message(String text, User sender, Channel channel) {
         this.text = text;

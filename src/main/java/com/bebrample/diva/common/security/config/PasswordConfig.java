@@ -1,4 +1,4 @@
-package com.bebrample.diva.common.security;
+package com.bebrample.diva.common.security.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

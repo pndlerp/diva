@@ -4,63 +4,43 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<ErrorResponse> HandleAllUncaughtExceptions() {
+    public ResponseEntity<ErrorResponse> HandleAllUncaughtExceptions(Exception e) {
         HttpStatus status = HttpStatus.INTERNAL_SERVER_ERROR;
-        ErrorResponse response = new ErrorResponse(
-                status.value(),
-                status.toString(),
-                "Unhandled exception"
-        );
+        ErrorResponse response = buildResponse(status, e);
         return new ResponseEntity<>(response, status);
     }
 
     @ExceptionHandler(ResourcesNotFoundException.class)
-    public ResponseEntity<ErrorResponse> HandleResourcesNotFound(Exception e) {
+    public ResponseEntity<ErrorResponse> HandleResourcesNotFound(ResourcesNotFoundException e) {
         HttpStatus status = HttpStatus.NOT_FOUND;
-        ErrorResponse response = new ErrorResponse(
-                status.value(),
-                status.toString(),
-                e.getMessage()
-        );
+        ErrorResponse response = buildResponse(status, e);
         return new ResponseEntity<>(response, status);
     }
 
     @ExceptionHandler(DuplicateResourcesException.class)
-    public ResponseEntity<ErrorResponse> HandleDuplicates(Exception e) {
+    public ResponseEntity<ErrorResponse> HandleDuplicates(DuplicateResourcesException e) {
         HttpStatus status = HttpStatus.CONFLICT;
-        ErrorResponse response = new ErrorResponse(
-                status.value(),
-                status.toString(),
-                e.getMessage()
-        );
+        ErrorResponse response = buildResponse(status, e);
         return new ResponseEntity<>(response, status);
 
     }
 
     @ExceptionHandler(NotEnoughAuthoritiesException.class)
-    public ResponseEntity<ErrorResponse> HandleNotEnoughAuthorities(Exception e) {
+    public ResponseEntity<ErrorResponse> HandleNotEnoughAuthorities(NotEnoughAuthoritiesException e) {
         HttpStatus status = HttpStatus.FORBIDDEN;
-        ErrorResponse response = new ErrorResponse(
-                status.value(),
-                status.toString(),
-                e.getMessage()
-        );
+        ErrorResponse response = buildResponse(status, e);
         return new ResponseEntity<>(response, status);
     }
 
-    @ExceptionHandler(NoResourceFoundException.class)
-    public ResponseEntity<ErrorResponse> HandleNotFound(Exception e) {
-        HttpStatus status = HttpStatus.NOT_FOUND;
-        ErrorResponse response = new ErrorResponse(
+    private ErrorResponse buildResponse(HttpStatus status, Exception e){
+        return new ErrorResponse(
                 status.value(),
-                status.toString(),
+                status.getReasonPhrase(),
                 e.getMessage()
         );
-        return new ResponseEntity<>(response, status);
     }
 }
